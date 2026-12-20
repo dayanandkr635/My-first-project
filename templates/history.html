@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance History</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: #263238;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #263b5e;
+            color: white;
+        }
+
+        button {
+            padding: 8px 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        select {
+            padding: 7px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #2563eb;
+        }
+
+        .present {
+            color: green;
+            font-weight: bold;
+        }
+
+        .absent {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h2>Attendance History</h2>
+
+    <h3>Student: {{ student.name }}</h3>
+    <p>Roll Number: {{ roll }}</p>
+    <p>Present: {{ student.present }} |
+       Total Classes: {{ student.total }}</p>
+
+    <table>
+        <tr>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Edit Attendance</th>
+        </tr>
+
+        {% for attendance_date, status in history %}
+        <tr>
+            <td>{{ attendance_date }}</td>
+
+            <td>
+                {% if status == "Present" %}
+                    <span class="present">Present</span>
+                {% else %}
+                    <span class="absent">Absent</span>
+                {% endif %}
+            </td>
+
+            <td>
+                {% if attendance_date == today or attendance_date == yesterday %}
+
+                    <form action="{{ url_for('edit_attendance',
+                        roll=roll,
+                        attendance_date=attendance_date) }}"
+                        method="POST">
+
+                        <select name="status">
+                            <option value="Present"
+                                {% if status == "Present" %}selected{% endif %}>
+                                Present
+                            </option>
+
+                            <option value="Absent"
+                                {% if status == "Absent" %}selected{% endif %}>
+                                Absent
+                            </option>
+                        </select>
+
+                        <button type="submit">Update</button>
+                    </form>
+
+                {% else %}
+                    Editing Not Allowed
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+    <a class="back" href="{{ url_for('home') }}">
+        ← Back to Dashboard
+    </a>
+
+</div>
+</body>
+</html>
